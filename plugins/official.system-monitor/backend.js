@@ -13,9 +13,12 @@ exports.activate = function(ctx) {
   }
 
   function parseLoadSummary(upText) {
-    var m = String(upText || "").match(/load averages?:\s*([^\n]+)/i);
+    var s = String(upText || "");
+    var m = s.match(/load averages?:\s*([^\n]+)/i);
     if (m && m[1]) return "Load " + m[1].trim();
-    return String(upText || "").replace(/\s+/g, " ").slice(0, 32);
+    var nums = s.match(/(\d+\.\d+[,，\s]+\d+\.\d+[,，\s]+\d+\.\d+)/);
+    if (nums && nums[1]) return "Load " + nums[1].trim();
+    return s.replace(/\s+/g, " ").trim().slice(0, 32);
   }
 
   function ringColorForPercent(pct) {

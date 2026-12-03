@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T15:38:30Z",
+  "generatedAt": "2026-12-03T16:13:24Z",
   "plugins": [
     {
       "id": "official.plugin-studio",
@@ -128,7 +128,7 @@
       },
       "icon": "waveform.path.ecg",
       "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/official.system-monitor.zip",
-      "sha256": "e6dbd2b73869f30fe729bbc871eaf7bb48d397971743ef0cd92a8290471aa0f7",
+      "sha256": "d12cd36e683a6eeac9650ee6814487123f8b8cace004e06d9c036e84cc2343b4",
       "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/official.system-monitor"
     },
     {
