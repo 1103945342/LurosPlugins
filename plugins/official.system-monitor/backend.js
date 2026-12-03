@@ -3,6 +3,7 @@ exports.activate = function(ctx) {
   if (showRing === undefined || showRing === null) {
     showRing = true;
   }
+  var showOverlay = ctx.storage.get("showOverlay") === true;
 
   function parseDiskPercent(diskLine) {
     var m = String(diskLine || "").match(/(\d{1,3})%/);
@@ -102,6 +103,62 @@ exports.activate = function(ctx) {
         var latest = await collectMetrics();
         syncGlobalSlots(latest);
         return showRing ? "Composer disk ring enabled" : "Composer disk ring hidden";
+      }
+    });
+
+    ctx.ui.settings.addRow({
+      id: "sys_overlay_toggle",
+      section: "environment",
+      title: "Floating Disk Overlay",
+      symbol: "sparkles",
+      toggleValue: !!showOverlay,
+      order: 12,
+      onToggle: async function(payload) {
+        showOverlay = !!(payload && payload.value);
+        ctx.storage.set("showOverlay", showOverlay);
+        var latest = await collectMetrics();
+        syncGlobalSlots(latest);
+        return showOverlay ? "Floating disk overlay enabled" : "Floating disk overlay hidden";
+      }
+    });
+
+    if (showOverlay) {
+      ctx.ui.overlays.set({
+        id: "floating_disk_ring",
+        screen: "*",
+        kind: "ring",
+        title: "Disk Usage (" + pct + "%)",
+        progress: pct / 100.0,
+        text: String(pct),
+        color: ringColorForPercent(pct),
+        anchor: "bottomRight",
+        offsetX: 16,
+        offsetY: 130,
+        draggable: true,
+        order: 10,
+        onTap: async function() {
+          var latest = await collectMetrics();
+          syncGlobalSlots(latest);
+          return formatSnapshotAlert(latest);
+        }
+      });
+    } else {
+      ctx.ui.overlays.remove("floating_disk_ring");
+    }
+
+    // Universal view-tree patch example: inject a native row into a secondary screen (`AboutViewController`)
+    ctx.ui.patch.addTableRow({
+      id: "about_device_health",
+      screen: "AboutViewController",
+      title: "Device Health",
+      detail: loadText,
+      symbol: "waveform.path.ecg",
+      color: ringColorForPercent(pct),
+      order: 10,
+      onTap: async function() {
+        var latest = await collectMetrics();
+        syncGlobalSlots(latest);
+        return formatSnapshotAlert(latest);
       }
     });
 
@@ -230,5 +287,5 @@ exports.activate = function(ctx) {
     }
   });
 
-  ctx.log.info("System Monitor v1.1.0 activated with global UI slots.");
+  ctx.log.info("System Monitor v1.2.0 activated with universal global UI engine slots.");
 };
