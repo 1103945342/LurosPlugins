@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "community.project-token-usage",
+  "name": "Project Token Usage",
+  "localizedNames": {
+    "en": "Project Token Usage",
+    "zh-Hans": "项目 Token 用量",
+    "zh-Hant": "專案 Token 用量",
+    "ja": "プロジェクトのトークン使用量",
+    "ko": "프로젝트 토큰 사용량",
+    "de": "Projekt-Token-Verbrauch",
+    "fr": "Consommation de jetons du projet",
+    "es": "Uso de tokens del proyecto",
+    "it": "Utilizzo token del progetto",
+    "pt-BR": "Uso de tokens do projeto",
+    "ru": "Расход токенов проекта",
+    "ar": "استهلاك الرموز للمشروع",
+    "tr": "Proje Token Kullanımı",
+    "vi": "Mức dùng token của dự án"
+  },
+  "version": "1.1.0",
+  "author": "Luros 用户",
+  "description": "Token usage and cost per project, model and day, priced from the built-in model catalog.",
+  "localizedDescriptions": {
+    "en": "Token usage and cost per project, model and day, priced from the built-in model catalog.",
+    "zh-Hans": "按项目、模型与近十四天展示 Token 用量和费用，价格取自内置模型价格库。",
+    "zh-Hant": "依專案、模型與近十四天顯示 Token 用量與費用，價格取自內建模型價格庫。",
+    "ja": "プロジェクト・モデル・直近14日のトークン使用量と費用を表示します。",
+    "ko": "프로젝트·모델·최근 14일의 토큰 사용량과 비용을 표시합니다.",
+    "de": "Token-Verbrauch und Kosten nach Projekt, Modell und Tag.",
+    "fr": "Consommation de jetons et coût par projet, modèle et jour.",
+    "es": "Uso de tokens y coste por proyecto, modelo y día.",
+    "it": "Utilizzo token e costo per progetto, modello e giorno.",
+    "pt-BR": "Uso de tokens e custo por projeto, modelo e dia.",
+    "ru": "Расход токенов и стоимость по проектам, моделям и дням.",
+    "ar": "استهلاك الرموز والتكلفة حسب المشروع والطراز واليوم.",
+    "tr": "Proje, model ve güne göre token kullanımı ve maliyet.",
+    "vi": "Mức dùng token và chi phí theo dự án, mô hình và ngày."
+  },
+  "icon": "chart.bar.xaxis",
+  "main": "backend.js",
+  "ui": {
+    "entry": "ui/index.html",
+    "placement": ["plugins", "sidebar"],
+    "title": "项目 Token 用量"
+  },
+  "settings": [
+    {
+      "key": "refreshSeconds",
+      "type": "number",
+      "title": "面板刷新间隔（秒）",
+      "default": 10
+    },
+    {
+      "key": "useModelPrices",
+      "type": "boolean",
+      "title": "使用内置模型价格库",
+      "default": true
+    },
+    {
+      "key": "currency",
+      "type": "string",
+      "title": "未收录模型使用的手填数字前缀",
+      "default": "$"
+    },
+    {
+      "key": "priceInput",
+      "type": "number",
+      "title": "手填：输入价格（每百万 tokens）",
+      "default": 1
+    },
+    {
+      "key": "priceOutput",
+      "type": "number",
+      "title": "手填：输出价格（每百万 tokens）",
+      "default": 2
+    },
+    {
+      "key": "priceCache",
+      "type": "number",
+      "title": "手填：缓存命中价格（每百万 tokens）",
+      "default": 0.1
+    }
+  ],
+  "contributes": {
+    "tools": true,
+    "hooks": [],
+    "petActions": true,
+    "backgroundService": false
+  }
+}

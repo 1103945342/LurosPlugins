@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>项目 Token 用量</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
+  body {
+    margin: 0; min-height: 100%;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    background: var(--luros-bg, #fff); color: var(--luros-fg, #000);
+  }
+  .page {
+    padding: calc(env(safe-area-inset-top, 0px) + 24px) calc(env(safe-area-inset-right, 0px) + 16px)
+             calc(env(safe-area-inset-bottom, 0px) + 28px) calc(env(safe-area-inset-left, 0px) + 16px);
+  }
+  .scopes { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 14px; -webkit-overflow-scrolling: touch; }
+  .scopes::-webkit-scrollbar { display: none; }
+  .scope {
+    flex: 0 0 auto; font-size: 12px; padding: 8px 13px; border-radius: 999px; white-space: nowrap;
+    background: var(--luros-card, #f2f2f7); border: 1px solid var(--luros-border, #e5e5ea);
+    color: var(--luros-muted, #8e8e93);
+  }
+  .scope.on { background: #0a84ff; border-color: #0a84ff; color: #fff; font-weight: 600; }
+  .hero {
+    position: relative; overflow: hidden; border-radius: 22px; padding: 18px 18px 16px;
+    background: linear-gradient(135deg, #0a84ff 0%, #5e5ce6 52%, #bf5af2 100%);
+    color: #fff; box-shadow: 0 12px 26px rgba(10, 132, 255, .28);
+  }
+  .hero:after {
+    content: ""; position: absolute; right: -40px; top: -60px; width: 160px; height: 160px;
+    border-radius: 50%; background: rgba(255,255,255,.14);
+  }
+  .hero .cap { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+  .hero .big { display: flex; align-items: baseline; gap: 7px; margin-top: 6px; }
+  .hero .num { font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .hero .unit { font-size: 13px; opacity: .85; }
+  .hero .cost {
+    margin-top: 10px; display: inline-flex; align-items: baseline; gap: 6px;
+    background: rgba(255,255,255,.18); border-radius: 999px; padding: 6px 12px; font-size: 13px;
+  }
+  .hero .cost b { font-size: 16px; font-weight: 700; }
+  .hero .foot { margin-top: 10px; font-size: 12px; opacity: .92; display: flex; gap: 16px; }
+  .tiles { display: flex; gap: 10px; margin-top: 12px; }
+  .tile { flex: 1; padding: 12px; border-radius: 15px; background: var(--luros-card, #f2f2f7); border: 1px solid var(--luros-border, #e5e5ea); }
+  .tile .k { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--luros-muted, #8e8e93); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .tile .v { margin-top: 6px; font-size: 17px; font-weight: 650; }
+  .tile .s { margin-top: 2px; font-size: 11px; color: var(--luros-muted, #8e8e93); }
+  .section { margin-top: 18px; }
+  .section h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--luros-muted, #8e8e93); }
+  .chartbox {
+    padding: 12px 10px 6px; border-radius: 16px;
+    background: var(--luros-card, #f2f2f7); border: 1px solid var(--luros-border, #e5e5ea);
+  }
+  .chartbox svg { display: block; width: 100%; height: 120px; overflow: visible; }
+  .axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10px; color: var(--luros-muted, #8e8e93); }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { padding: 10px 12px; border-radius: 15px; background: var(--luros-card, #f2f2f7); border: 1px solid var(--luros-border, #e5e5ea); margin-bottom: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+  .row .name { font-weight: 600; }
+  .row .val { color: var(--luros-muted, #8e8e93); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .track { height: 6px; border-radius: 3px; background: var(--luros-border, #e5e5ea); margin-top: 8px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #0a84ff, #5e5ce6); }
+  .chips { display: flex; flex-direction: column; gap: 8px; }
+  .chip { padding: 10px 12px; border-radius: 14px; background: var(--luros-card, #f2f2f7); border: 1px solid var(--luros-border, #e5e5ea); }
+  .chip .top { display: flex; justify-content: space-between; font-size: 13px; }
+  .chip .top b { font-weight: 600; }
+  .chip .price { margin-top: 4px; font-size: 11px; color: var(--luros-muted, #8e8e93); }
+  .muted { font-size: 12px; color: var(--luros-muted, #8e8e93); line-height: 1.6; }
+  .cta { margin-top: 14px; width: 100%; padding: 11px; border-radius: 14px; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--luros-border, #e5e5ea); background: var(--luros-card, #f2f2f7); color: var(--luros-accent, #0a84ff); }
+  .empty { padding: 18px; text-align: center; font-size: 13px; color: var(--luros-muted, #8e8e93); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="scopes" id="scopes"></div>
+
+  <div class="hero">
+    <div class="cap" id="scopeCap">Total tokens</div>
+    <div class="big"><div class="num" id="totalNum">–</div><div class="unit">tokens</div></div>
+    <div class="cost">预估费用 <b id="totalCost">–</b></div>
+    <div class="foot"><span id="todayLine">今日 –</span><span id="callsLine">– 次调用</span></div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile">
+      <div class="k"><span class="dot" style="background:#30d158"></span>缓存命中率</div>
+      <div class="v" id="hitVal">–</div>
+      <div class="s" id="hitSub">–</div>
+    </div>
+    <div class="tile">
+      <div class="k"><span class="dot" style="background:#0a84ff"></span>输入</div>
+      <div class="v" id="inVal">–</div>
+      <div class="s" id="inSub">–</div>
+    </div>
+    <div class="tile">
+      <div class="k"><span class="dot" style="background:#ff9f0a"></span>输出</div>
+      <div class="v" id="outVal">–</div>
+      <div class="s" id="outSub">–</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>用量趋势（近 14 天）</h2>
+    <div class="chartbox">
+      <svg id="chart" viewBox="0 0 100 44" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0a84ff" stop-opacity=".38"/>
+            <stop offset="100%" stop-color="#0a84ff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0a84ff"/>
+            <stop offset="100%" stop-color="#bf5af2"/>
+          </linearGradient>
+        </defs>
+        <path id="area" fill="url(#areaGrad)"></path>
+        <path id="line" fill="none" stroke="url(#lineGrad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+        <circle id="dot" r="1.6" fill="#bf5af2" vector-effect="non-scaling-stroke"></circle>
+      </svg>
+      <div class="axis" id="axis"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>模型与单价</h2>
+    <div class="chips" id="models"></div>
+  </div>
+
+  <div class="section">
+    <div class="muted" id="ctxLine"></div>
+    <div class="muted" id="priceLine"></div>
+    <div class="muted" id="stamp"></div>
+    <button class="cta" id="rescan">重新扫描</button>
+  </div>
+</div>
+<script>
+  var scope = null;
+
+  function fmt(v) {
+    var x = Number(v) || 0;
+    if (x >= 1000000) return (Math.round(x / 100000) / 10) + 'M';
+    if (x >= 1000) return (Math.round(x / 100) / 10) + 'k';
+    return String(Math.round(x));
+  }
+  function money(cur, v) {
+    var x = Number(v) || 0;
+    if (x >= 1000) return cur + (Math.round(x / 10) / 100) + 'k';
+    return cur + x.toFixed(x < 10 ? 3 : 2);
+  }
+  function pct(v) { return (Math.round((Number(v) || 0) * 1000) / 10) + '%'; }
+
+  function smooth(pts) {
+    if (pts.length < 2) return '';
+    var d = 'M ' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i];
+      var p1 = pts[i];
+      var p2 = pts[i + 1];
+      var p3 = pts[i + 2] || p2;
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6;
+      var c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6;
+      var c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C ' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ', ' + c2x.toFixed(2) + ' ' + c2y.toFixed(2) +
+           ', ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+    }
+    return d;
+  }
+
+  function drawChart(days) {
+    var w = 100, h = 44, padX = 1, padY = 3;
+    var max = 1;
+    days.forEach(function (d) { if (d.total > max) max = d.total; });
+    var pts = days.map(function (d, i) {
+      var x = padX + (i * (w - padX * 2)) / Math.max(days.length - 1, 1);
+      var y = h - padY - (d.total / max) * (h - padY * 2);
+      return [x, y];
+    });
+    var line = smooth(pts);
+    document.getElementById('line').setAttribute('d', line);
+    var first = pts[0], last = pts[pts.length - 1];
+    document.getElementById('area').setAttribute('d',
+      line + ' L ' + last[0].toFixed(2) + ' ' + (h - padY) + ' L ' + first[0].toFixed(2) + ' ' + (h - padY) + ' Z');
+    var dot = document.getElementById('dot');
+    dot.setAttribute('cx', last[0].toFixed(2));
+    dot.setAttribute('cy', last[1].toFixed(2));
+
+    var axis = document.getElementById('axis');
+    axis.innerHTML = '';
+    days.forEach(function (d, i) {
+      if (i % 3 !== 0 && i !== days.length - 1) return;
+      var s = document.createElement('span');
+      s.textContent = d.label;
+      axis.appendChild(s);
+    });
+  }
+
+  function buildScopes(p) {
+    var box = document.getElementById('scopes');
+    box.innerHTML = '';
+    var current = null;
+    p.projects.forEach(function (x) { if (x.id === p.currentProjectId) current = x; });
+    var items = [{ id: p.currentProjectId, name: current ? current.name : '当前项目' }];
+    p.projects.forEach(function (pr) {
+      if (pr.id !== p.currentProjectId) items.push({ id: pr.id, name: pr.name });
+    });
+    items.push({ id: 'all', name: '全部项目' });
+    items.forEach(function (it) {
+      var chip = document.createElement('div');
+      chip.className = 'scope' + (it.id === p.scope ? ' on' : '');
+      chip.textContent = it.name;
+      chip.addEventListener('click', function () { scope = it.id; refresh(); });
+      box.appendChild(chip);
+    });
+    document.getElementById('scopeCap').textContent = p.scopeName + ' · Total tokens';
+  }
+
+  function render(p) {
+    if (!p || p.ok === false) return;
+    var cur = p.currency || '$';
+    buildScopes(p);
+
+    document.getElementById('totalNum').textContent = fmt(p.total.tokens);
+    document.getElementById('totalCost').textContent = money(cur, p.total.cost);
+    document.getElementById('todayLine').textContent = '今日 ' + fmt(p.today.tokens) + ' · ' + money(cur, p.today.cost);
+    document.getElementById('callsLine').textContent = (Number(p.total.calls) || 0) + ' 次调用';
+
+    document.getElementById('hitVal').textContent = pct(p.hitRate);
+    document.getElementById('hitSub').textContent = '今日 ' + pct(p.todayHitRate);
+    document.getElementById('inVal').textContent = fmt(p.total.input);
+    document.getElementById('inSub').textContent = p.total.tokens ? pct(p.total.input / p.total.tokens) + ' 占比' : '—';
+    document.getElementById('outVal').textContent = fmt(p.total.output);
+    document.getElementById('outSub').textContent = p.total.tokens ? pct(p.total.output / p.total.tokens) + ' 占比' : '—';
+
+    drawChart(p.days);
+
+    var models = document.getElementById('models');
+    models.innerHTML = '';
+    p.models.forEach(function (m) {
+      var box = document.createElement('div');
+      box.className = 'chip';
+      var top = document.createElement('div');
+      top.className = 'top';
+      var nm = document.createElement('b');
+      nm.textContent = m.name;
+      var vv = document.createElement('span');
+      vv.textContent = fmt(m.total) + ' · ' + money(cur, m.cost);
+      top.appendChild(nm);
+      top.appendChild(vv);
+      var pr = document.createElement('div');
+      pr.className = 'price';
+      pr.textContent = m.priced
+        ? ('入 ' + cur + m.unit.input + ' / 出 ' + cur + m.unit.output + ' / 缓存 ' + cur + m.unit.cache + ' 每百万 tokens')
+        : '价格库未收录，按手填价格估算';
+      box.appendChild(top);
+      box.appendChild(pr);
+      models.appendChild(box);
+    });
+
+    document.getElementById('ctxLine').textContent = p.active
+      ? ('最近活跃：' + p.active.project + ' · ' + p.active.model +
+         (p.active.contextWindow ? (' · 上下文 ' + fmt(p.active.contextTokens) + '/' + fmt(p.active.contextWindow)) : ''))
+      : '';
+    document.getElementById('priceLine').textContent = p.unpriced
+      ? ('有 ' + p.unpriced + ' 个会话的模型不在价格库里，已按手填价格估算。')
+      : '费用按内置模型价格库（每百万 tokens）计算。';
+    document.getElementById('stamp').textContent =
+      '更新于 ' + new Date(p.updatedAt).toLocaleTimeString() + ' · ' + (p.sessions || 0) + ' 个会话';
+  }
+
+  async function refresh() {
+    try { render(await window.luros.invoke('stats', { scope: scope })); } catch (e) {}
+  }
+
+  document.getElementById('rescan').addEventListener('click', async function () {
+    try { render(await window.luros.invoke('rescan', { scope: scope })); } catch (e) {}
+  });
+
+  refresh();
+  setInterval(refresh, 10000);
+</script>
+</body>
+</html>
