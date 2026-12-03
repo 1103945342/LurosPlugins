@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T14:06:55Z",
+  "generatedAt": "2026-12-03T14:21:24Z",
   "plugins": [
     {
       "id": "official.plugin-studio",
@@ -18,7 +18,8 @@
         "pt-BR": "Estúdio Criador de Plugins",
         "ru": "Студия создания плагинов",
         "ar": "استوديو إنشاء الإضافات",
-        "tr": "Eklenti Oluşturucu Stüdyosu"
+        "tr": "Eklenti Oluşturucu Stüdyosu",
+        "vi": "Studio Tạo Plugin"
       },
       "version": "1.0.0",
       "author": "Luros",
@@ -36,11 +37,12 @@
         "pt-BR": "Painel Creator estilo DSH: crie modelos de plugins, veja status e logs ao vivo e recarregue a quente.",
         "ru": "Панель Creator в стиле DSH: создание шаблонов плагинов, просмотр статусов и логов, горячая перезагрузка.",
         "ar": "لوحة إنشاء إضافات مستوحاة من DSH: إنشاء قوالب جديدة، عرض الحالة والسجلات، إعادة التحميل الفوري.",
-        "tr": "DSH tarzı Creator paneli: yeni eklenti taslağı oluşturma, canlı durum ve günlük inceleme, anında yeniden yükleme."
+        "tr": "DSH tarzı Creator paneli: yeni eklenti taslağı oluşturma, canlı durum ve günlük inceleme, anında yeniden yükleme.",
+        "vi": "Bảng điều khiển Creator kiểu DSH: tạo khung plugin mới, xem trạng thái/nhật ký trực tiếp và tải lại nóng."
       },
       "icon": "hammer.circle",
       "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/official.plugin-studio.zip",
-      "sha256": "40628e81869355e755ccbfa19e3c3dc3f20cd5774a03189211fee76ca8108c56",
+      "sha256": "4b58571b28f7b91a687c0f016492ce5d5bb01f83271a7807d867a1284b3ab0d5",
       "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/official.plugin-studio"
     },
     {
@@ -59,7 +61,8 @@
         "pt-BR": "Guardião de Prompts e Ferramentas",
         "ru": "Защита промптов и инструментов",
         "ar": "حارس الأوامر والأدوات",
-        "tr": "İstem ve Araç Koruması"
+        "tr": "İstem ve Araç Koruması",
+        "vi": "Bảo vệ Prompt & Công cụ"
       },
       "version": "1.0.0",
       "author": "Luros",
@@ -77,11 +80,12 @@
         "pt-BR": "Injeção BeforePrompt, bloqueio PreToolUse de comandos perigosos, redação PostToolUse e cartões de auditoria.",
         "ru": "Инъекция BeforePrompt, блокировка опасных команд PreToolUse, маскировка секретов PostToolUse и карточки аудита.",
         "ar": "حقن الأوامر الديناميكي وحظر الأوامر الخطيرة وإخفاء الرموز السرية مع بطاقات تدقيق مدمجة.",
-        "tr": "BeforePrompt enjeksiyonu, PreToolUse tehlikeli komut engelleme, PostToolUse gizli bilgi maskeleme ve denetim kartları."
+        "tr": "BeforePrompt enjeksiyonu, PreToolUse tehlikeli komut engelleme, PostToolUse gizli bilgi maskeleme ve denetim kartları.",
+        "vi": "Hỗ trợ chèn BeforePrompt, chặn lệnh nguy hiểm PreToolUse, ẩn mã bí mật PostToolUse và thẻ kiểm tra."
       },
       "icon": "shield.lefthalf.filled",
       "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/official.prompt-guard.zip",
-      "sha256": "8a9a4411bb870b1f5368a95f9eb01960fc25a96b26b034acf1f9b1db4ec2de57",
+      "sha256": "9faf3dcb0136f1def5048d1feca7bbe9409f5f2b35e48aa85cd2609558be4a86",
       "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/official.prompt-guard"
     },
     {
@@ -100,7 +104,8 @@
         "pt-BR": "Monitor do Sistema",
         "ru": "Системный монитор",
         "ar": "مراقب النظام",
-        "tr": "Sistem İzleyici"
+        "tr": "Sistem İzleyici",
+        "vi": "Giám sát hệ thống"
       },
       "version": "1.0.0",
       "author": "Luros",
@@ -118,11 +123,12 @@
         "pt-BR": "Painel de métricas ao vivo, ação rápida no pet e cartão de diagnóstico do agente.",
         "ru": "Панель системных метрик, быстрое действие питомца и карточка диагностики агента.",
         "ar": "لوحة مراقبة حية لمؤشرات الجهاز وإجراء سريع للحيوان الأليف وبطاقة تشخيص.",
-        "tr": "Canlı cihaz metrik panosu, masaüstü evcil hayvan hızlı eylemi ve ajan tanılama kartı."
+        "tr": "Canlı cihaz metrik panosu, masaüstü evcil hayvan hızlı eylemi ve ajan tanılama kartı.",
+        "vi": "Bảng điều khiển chỉ số thiết bị trực tiếp, thao tác nhanh trên thú cưng và thẻ chẩn đoán Agent."
       },
       "icon": "waveform.path.ecg",
       "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/official.system-monitor.zip",
-      "sha256": "46042cc6e38ffb4ed76a9f6e24253d5ffa05b775e3bf9fab65f975682bb90020",
+      "sha256": "2e1edf068eb32c2bc968ab4ac9f85e429d874a0481a3c80ff9d8ca5c800b919f",
       "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/official.system-monitor"
     },
     {
@@ -141,7 +147,8 @@
         "pt-BR": "Ponte de Webhooks e Alertas",
         "ru": "Мост Webhook и уведомлений",
         "ar": "جسر Webhook والتنبيهات",
-        "tr": "Webhook ve Bildirim Köprüsü"
+        "tr": "Webhook ve Bildirim Köprüsü",
+        "vi": "Cầu nối Webhook & Thông báo"
       },
       "version": "1.0.0",
       "author": "Luros",
@@ -159,11 +166,12 @@
         "pt-BR": "Receptor HTTP Webhook em segundo plano com alertas no pet e disparo automático do agente.",
         "ru": "Фоновый локальный HTTP Webhook-сервер с уведомлениями питомца и автозапуском агента.",
         "ar": "مستقبل HTTP Webhook يعمل في الخلفية مع تنبيهات الحيوان الأليف وتشغيل الوكيل تلقائياً.",
-        "tr": "Arka planda yerel HTTP Webhook dinleyicisi, masaüstü evcil hayvan uyarıları ve isteğe bağlı ajan tetikleyici."
+        "tr": "Arka planda yerel HTTP Webhook dinleyicisi, masaüstü evcil hayvan uyarıları ve isteğe bağlı ajan tetikleyici.",
+        "vi": "Dịch vụ lắng nghe HTTP Webhook cục bộ chạy nền, cảnh báo qua thú cưng và tự động kích hoạt Agent."
       },
       "icon": "dot.radiowaves.left.and.right",
       "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/official.webhook-bridge.zip",
-      "sha256": "abae158ada0f9e79f90ad7de63da51a17e32f73524ea3765cb18896c217f12d5",
+      "sha256": "c8227ae57a9511b4da7e2b144f8910ea5732ee571735865f5b851b4bd2d7e67e",
       "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/official.webhook-bridge"
     }
   ]

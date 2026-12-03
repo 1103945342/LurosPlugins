@@ -15,7 +15,8 @@
     "pt-BR": "Monitor do Sistema",
     "ru": "Системный монитор",
     "ar": "مراقب النظام",
-    "tr": "Sistem İzleyici"
+    "tr": "Sistem İzleyici",
+    "vi": "Giám sát hệ thống"
   },
   "version": "1.0.0",
   "author": "Luros",
@@ -33,13 +34,17 @@
     "pt-BR": "Painel de métricas ao vivo, ação rápida no pet e cartão de diagnóstico do agente.",
     "ru": "Панель системных метрик, быстрое действие питомца и карточка диагностики агента.",
     "ar": "لوحة مراقبة حية لمؤشرات الجهاز وإجراء سريع للحيوان الأليف وبطاقة تشخيص.",
-    "tr": "Canlı cihaz metrik panosu, masaüstü evcil hayvan hızlı eylemi ve ajan tanılama kartı."
+    "tr": "Canlı cihaz metrik panosu, masaüstü evcil hayvan hızlı eylemi ve ajan tanılama kartı.",
+    "vi": "Bảng điều khiển chỉ số thiết bị trực tiếp, thao tác nhanh trên thú cưng và thẻ chẩn đoán Agent."
   },
   "icon": "waveform.path.ecg",
   "main": "backend.js",
   "ui": {
     "entry": "ui/index.html",
-    "placement": ["plugins", "sidebar"],
+    "placement": [
+      "plugins",
+      "sidebar"
+    ],
     "title": "System Monitor"
   },
   "settings": [

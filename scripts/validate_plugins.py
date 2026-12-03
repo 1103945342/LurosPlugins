@@ -26,6 +26,7 @@ REQUIRED_LANGUAGES = [
     "ru",
     "ar",
     "tr",
+    "vi",
 ]
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,94}[a-z0-9]$")

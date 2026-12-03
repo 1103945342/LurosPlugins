@@ -15,7 +15,8 @@
     "pt-BR": "Guardião de Prompts e Ferramentas",
     "ru": "Защита промптов и инструментов",
     "ar": "حارس الأوامر والأدوات",
-    "tr": "İstem ve Araç Koruması"
+    "tr": "İstem ve Araç Koruması",
+    "vi": "Bảo vệ Prompt & Công cụ"
   },
   "version": "1.0.0",
   "author": "Luros",
@@ -33,13 +34,16 @@
     "pt-BR": "Injeção BeforePrompt, bloqueio PreToolUse de comandos perigosos, redação PostToolUse e cartões de auditoria.",
     "ru": "Инъекция BeforePrompt, блокировка опасных команд PreToolUse, маскировка секретов PostToolUse и карточки аудита.",
     "ar": "حقن الأوامر الديناميكي وحظر الأوامر الخطيرة وإخفاء الرموز السرية مع بطاقات تدقيق مدمجة.",
-    "tr": "BeforePrompt enjeksiyonu, PreToolUse tehlikeli komut engelleme, PostToolUse gizli bilgi maskeleme ve denetim kartları."
+    "tr": "BeforePrompt enjeksiyonu, PreToolUse tehlikeli komut engelleme, PostToolUse gizli bilgi maskeleme ve denetim kartları.",
+    "vi": "Hỗ trợ chèn BeforePrompt, chặn lệnh nguy hiểm PreToolUse, ẩn mã bí mật PostToolUse và thẻ kiểm tra."
   },
   "icon": "shield.lefthalf.filled",
   "main": "backend.js",
   "ui": {
     "entry": "ui/index.html",
-    "placement": ["plugins"]
+    "placement": [
+      "plugins"
+    ]
   },
   "settings": [
     {
@@ -57,7 +61,11 @@
   ],
   "contributes": {
     "tools": true,
-    "hooks": ["BeforePrompt", "PreToolUse", "PostToolUse"],
+    "hooks": [
+      "BeforePrompt",
+      "PreToolUse",
+      "PostToolUse"
+    ],
     "petActions": false,
     "backgroundService": false
   }

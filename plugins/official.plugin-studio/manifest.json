@@ -15,7 +15,8 @@
     "pt-BR": "Estúdio Criador de Plugins",
     "ru": "Студия создания плагинов",
     "ar": "استوديو إنشاء الإضافات",
-    "tr": "Eklenti Oluşturucu Stüdyosu"
+    "tr": "Eklenti Oluşturucu Stüdyosu",
+    "vi": "Studio Tạo Plugin"
   },
   "version": "1.0.0",
   "author": "Luros",
@@ -33,13 +34,17 @@
     "pt-BR": "Painel Creator estilo DSH: crie modelos de plugins, veja status e logs ao vivo e recarregue a quente.",
     "ru": "Панель Creator в стиле DSH: создание шаблонов плагинов, просмотр статусов и логов, горячая перезагрузка.",
     "ar": "لوحة إنشاء إضافات مستوحاة من DSH: إنشاء قوالب جديدة، عرض الحالة والسجلات، إعادة التحميل الفوري.",
-    "tr": "DSH tarzı Creator paneli: yeni eklenti taslağı oluşturma, canlı durum ve günlük inceleme, anında yeniden yükleme."
+    "tr": "DSH tarzı Creator paneli: yeni eklenti taslağı oluşturma, canlı durum ve günlük inceleme, anında yeniden yükleme.",
+    "vi": "Bảng điều khiển Creator kiểu DSH: tạo khung plugin mới, xem trạng thái/nhật ký trực tiếp và tải lại nóng."
   },
   "icon": "hammer.circle",
   "main": "backend.js",
   "ui": {
     "entry": "ui/index.html",
-    "placement": ["plugins", "sidebar"],
+    "placement": [
+      "plugins",
+      "sidebar"
+    ],
     "title": "Plugin Studio"
   },
   "settings": [],

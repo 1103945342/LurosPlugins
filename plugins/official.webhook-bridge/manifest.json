@@ -15,7 +15,8 @@
     "pt-BR": "Ponte de Webhooks e Alertas",
     "ru": "Мост Webhook и уведомлений",
     "ar": "جسر Webhook والتنبيهات",
-    "tr": "Webhook ve Bildirim Köprüsü"
+    "tr": "Webhook ve Bildirim Köprüsü",
+    "vi": "Cầu nối Webhook & Thông báo"
   },
   "version": "1.0.0",
   "author": "Luros",
@@ -33,13 +34,16 @@
     "pt-BR": "Receptor HTTP Webhook em segundo plano com alertas no pet e disparo automático do agente.",
     "ru": "Фоновый локальный HTTP Webhook-сервер с уведомлениями питомца и автозапуском агента.",
     "ar": "مستقبل HTTP Webhook يعمل في الخلفية مع تنبيهات الحيوان الأليف وتشغيل الوكيل تلقائياً.",
-    "tr": "Arka planda yerel HTTP Webhook dinleyicisi, masaüstü evcil hayvan uyarıları ve isteğe bağlı ajan tetikleyici."
+    "tr": "Arka planda yerel HTTP Webhook dinleyicisi, masaüstü evcil hayvan uyarıları ve isteğe bağlı ajan tetikleyici.",
+    "vi": "Dịch vụ lắng nghe HTTP Webhook cục bộ chạy nền, cảnh báo qua thú cưng và tự động kích hoạt Agent."
   },
   "icon": "dot.radiowaves.left.and.right",
   "main": "backend.js",
   "ui": {
     "entry": "ui/index.html",
-    "placement": ["plugins"]
+    "placement": [
+      "plugins"
+    ]
   },
   "settings": [
     {
@@ -63,7 +67,9 @@
   ],
   "contributes": {
     "tools": true,
-    "hooks": ["AfterTurn"],
+    "hooks": [
+      "AfterTurn"
+    ],
     "petActions": true,
     "backgroundService": true
   }
