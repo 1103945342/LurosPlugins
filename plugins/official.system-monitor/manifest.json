@@ -18,24 +18,24 @@
     "tr": "Sistem İzleyici",
     "vi": "Giám sát hệ thống"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Luros",
-  "description": "Live device metrics dashboard, Desktop Pet quick status action, and Agent diagnostic card.",
+  "description": "Live device metrics dashboard, composer usage ring, global menus & settings row, /sys command, and Desktop Pet action.",
   "localizedDescriptions": {
-    "en": "Live device metrics dashboard, Desktop Pet quick status action, and Agent diagnostic card.",
-    "zh-Hans": "实时设备指标仪表盘、桌宠快捷状态播报与 Agent 诊断卡片。",
-    "zh-Hant": "即時裝置指標儀表板、桌寵快捷狀態播報與 Agent 診斷卡片。",
-    "ja": "リアルタイム端末メトリクス、デスクトップペット操作、Agent診断カードを提供します。",
-    "ko": "실시간 기기 지표 대시보드, 데스크톱 펫 빠른 동작 및 에이전트 진단 카드를 제공합니다.",
-    "de": "Live-Gerätemetriken, Desktop-Pet-Schnellaktion und Agent-Diagnosekarte.",
-    "fr": "Tableau de bord système en direct, action rapide du compagnon et carte de diagnostic Agent.",
-    "es": "Panel de métricas en vivo, acción rápida en la mascota y tarjeta de diagnóstico del agente.",
-    "it": "Dashboard metriche in tempo reale, azione rapida del pet e scheda diagnostica Agent.",
-    "pt-BR": "Painel de métricas ao vivo, ação rápida no pet e cartão de diagnóstico do agente.",
-    "ru": "Панель системных метрик, быстрое действие питомца и карточка диагностики агента.",
-    "ar": "لوحة مراقبة حية لمؤشرات الجهاز وإجراء سريع للحيوان الأليف وبطاقة تشخيص.",
-    "tr": "Canlı cihaz metrik panosu, masaüstü evcil hayvan hızlı eylemi ve ajan tanılama kartı.",
-    "vi": "Bảng điều khiển chỉ số thiết bị trực tiếp, thao tác nhanh trên thú cưng và thẻ chẩn đoán Agent."
+    "en": "Live device metrics dashboard, composer usage ring, global menus & settings row, /sys command, and Desktop Pet action.",
+    "zh-Hans": "实时设备指标面板、输入框磁盘用量圆环、全局更多菜单与设置项行、/sys 命令与桌宠播报。",
+    "zh-Hant": "即時裝置指標面板、輸入框磁碟用量圓環、全域更多選單與設定列、/sys 指令與桌寵播報。",
+    "ja": "リアルタイム指標パネル、入力欄使用率リング、グローバルメニュー・設定行、/sys コマンド、ペット操作を提供します。",
+    "ko": "실시간 기기 지표, 입력창 사용량 링, 전역 메뉴·설정 행, /sys 명령어 및 펫 빠른 동작을 제공합니다.",
+    "de": "Live-Metriken, Eingabeleisten-Nutzungsring, globale Menüs & Einstellungszeile, /sys-Befehl und Pet-Aktion.",
+    "fr": "Tableau de bord système, anneau d'utilisation dans la barre de saisie, menus et réglages globaux, commande /sys et action compagnon.",
+    "es": "Panel de métricas en vivo, anillo de uso en el compositor, menús y fila de ajustes globales, comando /sys y acción de mascota.",
+    "it": "Dashboard metriche, anello di utilizzo nella barra di input, menu e riga impostazioni globali, comando /sys e azione pet.",
+    "pt-BR": "Painel de métricas ao vivo, anel de uso no compositor, menus e linha de ajustes globais, comando /sys e ação do pet.",
+    "ru": "Панель метрик, кольцо использования в поле ввода, глобальные меню и строка настроек, команда /sys и действие питомца.",
+    "ar": "لوحة مراقبة حية، حلقة استخدام في شريط الإدخال، قوائم وصف إعدادات عام، أمر /sys وإجراء سريع.",
+    "tr": "Canlı metrik panosu, giriş çubuğu kullanım halkası, genel menüler ve ayar satırı, /sys komutu ve evcil hayvan eylemi.",
+    "vi": "Bảng chỉ số trực tiếp, vòng dung lượng trên thanh nhập, menu và dòng cài đặt toàn cục, lệnh /sys và thao tác thú cưng."
   },
   "icon": "waveform.path.ecg",
   "main": "backend.js",
@@ -52,7 +52,13 @@
       "key": "refreshSeconds",
       "type": "number",
       "title": "Refresh Interval (seconds)",
-      "default": 5
+      "default": 15
+    },
+    {
+      "key": "showComposerRing",
+      "type": "boolean",
+      "title": "Show Disk Ring in Composer",
+      "default": true
     }
   ],
   "contributes": {
