@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "official.webhook-bridge",
+  "name": "Webhook & Alert Bridge",
+  "localizedNames": {
+    "en": "Webhook & Alert Bridge",
+    "zh-Hans": "Webhook 与通知桥接",
+    "zh-Hant": "Webhook 與通知橋接",
+    "ja": "Webhook＆通知ブリッジ",
+    "ko": "Webhook 및 알림 브리지",
+    "de": "Webhook- & Hinweis-Bridge",
+    "fr": "Passerelle Webhook et Alertes",
+    "es": "Puente de Webhooks y Alertas",
+    "it": "Bridge Webhook e Avvisi",
+    "pt-BR": "Ponte de Webhooks e Alertas",
+    "ru": "Мост Webhook и уведомлений",
+    "ar": "جسر Webhook والتنبيهات",
+    "tr": "Webhook ve Bildirim Köprüsü"
+  },
+  "version": "1.0.0",
+  "author": "Luros",
+  "description": "Background local HTTP webhook receiver with Desktop Pet alerts, event history, and optional automatic Agent trigger.",
+  "localizedDescriptions": {
+    "en": "Background local HTTP webhook receiver with Desktop Pet alerts, event history, and optional automatic Agent trigger.",
+    "zh-Hans": "常驻后台本地 HTTP Webhook 监听服务，支持桌宠气泡告警、事件记录与按需自动触发 Agent。",
+    "zh-Hant": "常駐背景本地 HTTP Webhook 監聽服務，支援桌寵氣泡告警、事件記錄與按需自動觸發 Agent。",
+    "ja": "常駐ローカルHTTP Webhook受信、デスクトップペット通知、履歴表示、Agent自動起動を提供します。",
+    "ko": "백그라운드 로컬 HTTP Webhook 수신기, 데스크톱 펫 알림, 이벤트 기록 및 에이전트 자동 트리거를 제공합니다.",
+    "de": "Lokaler HTTP-Webhook-Dienst im Hintergrund mit Desktop-Pet-Hinweisen und optionalem Agent-Auslöser.",
+    "fr": "Récepteur HTTP Webhook en arrière-plan avec alertes du compagnon et déclenchement automatique de l'Agent.",
+    "es": "Receptor HTTP Webhook en segundo plano con alertas de mascota y disparo automático del agente.",
+    "it": "Ricevitore HTTP Webhook in background con avvisi del pet e avvio automatico dell'Agent.",
+    "pt-BR": "Receptor HTTP Webhook em segundo plano com alertas no pet e disparo automático do agente.",
+    "ru": "Фоновый локальный HTTP Webhook-сервер с уведомлениями питомца и автозапуском агента.",
+    "ar": "مستقبل HTTP Webhook يعمل في الخلفية مع تنبيهات الحيوان الأليف وتشغيل الوكيل تلقائياً.",
+    "tr": "Arka planda yerel HTTP Webhook dinleyicisi, masaüstü evcil hayvan uyarıları ve isteğe bağlı ajan tetikleyici."
+  },
+  "icon": "dot.radiowaves.left.and.right",
+  "main": "backend.js",
+  "ui": {
+    "entry": "ui/index.html",
+    "placement": ["plugins"]
+  },
+  "settings": [
+    {
+      "key": "port",
+      "type": "number",
+      "title": "Local HTTP Port",
+      "default": 18765
+    },
+    {
+      "key": "autoTriggerAgent",
+      "type": "boolean",
+      "title": "Auto-trigger Agent on prompt field",
+      "default": false
+    },
+    {
+      "key": "secretToken",
+      "type": "string",
+      "title": "Optional X-Webhook-Token",
+      "default": ""
+    }
+  ],
+  "contributes": {
+    "tools": true,
+    "hooks": ["AfterTurn"],
+    "petActions": true,
+    "backgroundService": true
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "official.prompt-guard",
+  "name": "Prompt & Tool Guard",
+  "localizedNames": {
+    "en": "Prompt & Tool Guard",
+    "zh-Hans": "提示词与工具守卫",
+    "zh-Hant": "提示詞與工具守衛",
+    "ja": "プロンプト＆ツールガード",
+    "ko": "프롬프트 및 도구 가드",
+    "de": "Prompt- & Tool-Schutz",
+    "fr": "Garde Prompts et Outils",
+    "es": "Guardián de Prompts y Herramientas",
+    "it": "Guardia Prompt e Strumenti",
+    "pt-BR": "Guardião de Prompts e Ferramentas",
+    "ru": "Защита промптов и инструментов",
+    "ar": "حارس الأوامر والأدوات",
+    "tr": "İstem ve Araç Koruması"
+  },
+  "version": "1.0.0",
+  "author": "Luros",
+  "description": "Demonstrates BeforePrompt injection, PreToolUse dangerous command blocking, PostToolUse secret redaction, and inline audit cards.",
+  "localizedDescriptions": {
+    "en": "Demonstrates BeforePrompt injection, PreToolUse dangerous command blocking, PostToolUse secret redaction, and inline audit cards.",
+    "zh-Hans": "提供动态系统提示词注入、PreToolUse 高危命令拦截、PostToolUse 敏感令牌脱敏与聊天审计卡片。",
+    "zh-Hant": "提供動態系統提示詞注入、PreToolUse 高危指令攔截、PostToolUse 敏感權杖脫敏與聊天審計卡片。",
+    "ja": "BeforePrompt注入、PreToolUse危険コマンド阻止、PostToolUse機密マスク、チャット監査カードを提供します。",
+    "ko": "BeforePrompt 주입, PreToolUse 위험 명령 차단, PostToolUse 비밀 마스킹 및 채팅 감사 카드를 제공합니다.",
+    "de": "Bietet BeforePrompt-Injektion, PreToolUse-Blockierung gefährlicher Befehle, PostToolUse-Redaktion und Audit-Karten.",
+    "fr": "Injection BeforePrompt, blocage PreToolUse, masquage de secrets PostToolUse et cartes d'audit intégrées.",
+    "es": "Inyección BeforePrompt, bloqueo PreToolUse de comandos peligrosos, redacción PostToolUse y tarjetas de auditoría.",
+    "it": "Iniezione BeforePrompt, blocco PreToolUse di comandi rischiosi, oscuramento segreti PostToolUse e schede audit.",
+    "pt-BR": "Injeção BeforePrompt, bloqueio PreToolUse de comandos perigosos, redação PostToolUse e cartões de auditoria.",
+    "ru": "Инъекция BeforePrompt, блокировка опасных команд PreToolUse, маскировка секретов PostToolUse и карточки аудита.",
+    "ar": "حقن الأوامر الديناميكي وحظر الأوامر الخطيرة وإخفاء الرموز السرية مع بطاقات تدقيق مدمجة.",
+    "tr": "BeforePrompt enjeksiyonu, PreToolUse tehlikeli komut engelleme, PostToolUse gizli bilgi maskeleme ve denetim kartları."
+  },
+  "icon": "shield.lefthalf.filled",
+  "main": "backend.js",
+  "ui": {
+    "entry": "ui/index.html",
+    "placement": ["plugins"]
+  },
+  "settings": [
+    {
+      "key": "strictBlock",
+      "type": "boolean",
+      "title": "Block Dangerous Shell Commands",
+      "default": true
+    },
+    {
+      "key": "customRule",
+      "type": "string",
+      "title": "Extra System Prompt Rule",
+      "default": "Always double-check destructive shell commands and never print raw access tokens."
+    }
+  ],
+  "contributes": {
+    "tools": true,
+    "hooks": ["BeforePrompt", "PreToolUse", "PostToolUse"],
+    "petActions": false,
+    "backgroundService": false
+  }
+}

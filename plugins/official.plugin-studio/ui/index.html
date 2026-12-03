@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plugin Creator Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--luros-bg); color:var(--luros-fg); font-family:-apple-system,sans-serif; }
+  h2 { margin:0 0 12px 0; font-size:20px; }
+  .card { background:var(--luros-card); border:1px solid var(--luros-border); border-radius:14px; padding:12px; margin-bottom:12px; }
+  input { width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--luros-border); background:var(--luros-bg); color:var(--luros-fg); margin-bottom:8px; font-size:14px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+  button { border:1px solid var(--luros-border); background:var(--luros-card); color:var(--luros-accent); padding:7px 12px; border-radius:10px; font-weight:600; font-size:13px; }
+  .muted { color:var(--luros-muted); font-size:12px; }
+  pre { margin:0; font-family:ui-monospace,Menlo,monospace; font-size:11px; white-space:pre-wrap; max-height:220px; overflow:auto; }
+</style>
+</head>
+<body>
+  <h2>Plugin Creator Studio</h2>
+  <div class="card">
+    <div class="muted" style="margin-bottom:8px">Scaffold New Local Plugin</div>
+    <input id="pid" placeholder="community.my-plugin">
+    <input id="pname" placeholder="My Plugin">
+    <div class="row">
+      <button onclick="createPlugin()">Create Scaffold</button>
+      <button onclick="askAgent()">Ask Agent to Build</button>
+    </div>
+    <div id="msg" class="muted" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <strong>Installed Plugins</strong>
+      <button onclick="refreshAll()">Refresh</button>
+    </div>
+    <div id="plugins" class="muted">Loading…</div>
+  </div>
+  <div class="card">
+    <div class="muted" style="margin-bottom:6px">Live Console Logs</div>
+    <pre id="logs">Loading…</pre>
+  </div>
+<script>
+  async function createPlugin() {
+    const id = document.getElementById('pid').value.trim();
+    const name = document.getElementById('pname').value.trim();
+    try {
+      const res = await window.luros.invoke('scaffold', { id, name });
+      document.getElementById('msg').textContent = 'Created: ' + res.path;
+      refreshAll();
+    } catch (e) {
+      document.getElementById('msg').textContent = 'Error: ' + e;
+    }
+  }
+  async function askAgent() {
+    const id = document.getElementById('pid').value.trim() || 'community.custom-tool';
+    await window.luros.sendPrompt('Use luros-create-plugin skill to build and hot-reload plugin ' + id + '.');
+  }
+  async function reloadOne(id) {
+    await window.luros.reload(id);
+    refreshAll();
+  }
+  async function refreshAll() {
+    const list = await window.luros.listPlugins();
+    const host = document.getElementById('plugins');
+    host.innerHTML = list.map(p =>
+      '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--luros-border)">' +
+      '<div><b>' + p.name + '</b> <span class="muted">v' + p.version + ' · ' + p.state + '</span></div>' +
+      '<button onclick="reloadOne(\'' + p.id + '\')">Reload</button></div>'
+    ).join('') || 'No plugins installed.';
+    const logs = await window.luros.getLogs(null, 40);
+    document.getElementById('logs').textContent = logs.map(l =>
+      '[' + l.level.toUpperCase() + '] [' + l.pluginID + '] ' + l.message
+    ).join('\n') || '(empty)';
+  }
+  refreshAll();
+</script>
+</body>
+</html>

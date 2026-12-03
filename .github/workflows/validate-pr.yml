@@ -1,0 +1,20 @@
+name: Validate Plugin PR
+
+on:
+  pull_request:
+    paths:
+      - "plugins/**"
+      - "scripts/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate plugin manifests & 13-language metadata
+        run: python3 scripts/validate_plugins.py
+      - name: Dry-run package build
+        run: python3 scripts/build_index.py

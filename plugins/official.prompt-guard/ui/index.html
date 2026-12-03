@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt &amp; Tool Guard</title>
+<style>
+  body { margin:0; padding:16px; background:var(--luros-bg); color:var(--luros-fg); font-family:-apple-system,sans-serif; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  h2 { margin:0; font-size:20px; }
+  button { border:1px solid var(--luros-border); background:var(--luros-card); color:var(--luros-accent); padding:7px 12px; border-radius:10px; font-weight:600; }
+  .card { background:var(--luros-card); border:1px solid var(--luros-border); border-radius:14px; padding:12px; margin-bottom:10px; }
+  .muted { color:var(--luros-muted); font-size:12px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h2>Prompt &amp; Tool Guard</h2>
+    <button onclick="clearAudit()">Clear</button>
+  </div>
+  <div class="card">
+    <div class="muted">Active System Prompt Rule</div>
+    <div id="rule" style="margin-top:6px;font-size:13px">—</div>
+  </div>
+  <div id="list"></div>
+<script>
+  async function load() {
+    const res = await window.luros.invoke('audit');
+    document.getElementById('rule').textContent = (res.config && res.config.customRule) || '(none)';
+    const host = document.getElementById('list');
+    if (!res.events || !res.events.length) {
+      host.innerHTML = '<div class="card muted">No blocked commands or redacted tokens yet.</div>';
+      return;
+    }
+    host.innerHTML = res.events.map(e =>
+      '<div class="card"><b>' + e.kind + '</b> · ' + e.tool +
+      '<div class="muted" style="margin-top:4px">' + e.detail + '</div>' +
+      '<div class="muted" style="margin-top:4px">' + e.time + '</div></div>'
+    ).join('');
+  }
+  async function clearAudit() { await window.luros.invoke('clear'); load(); }
+  load();
+</script>
+</body>
+</html>

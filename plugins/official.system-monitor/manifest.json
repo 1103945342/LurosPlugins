@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "official.system-monitor",
+  "name": "System Monitor",
+  "localizedNames": {
+    "en": "System Monitor",
+    "zh-Hans": "系统监控面板",
+    "zh-Hant": "系統監控面板",
+    "ja": "システムモニター",
+    "ko": "시스템 모니터",
+    "de": "Systemmonitor",
+    "fr": "Moniteur système",
+    "es": "Monitor del sistema",
+    "it": "Monitor di sistema",
+    "pt-BR": "Monitor do Sistema",
+    "ru": "Системный монитор",
+    "ar": "مراقب النظام",
+    "tr": "Sistem İzleyici"
+  },
+  "version": "1.0.0",
+  "author": "Luros",
+  "description": "Live device metrics dashboard, Desktop Pet quick status action, and Agent diagnostic card.",
+  "localizedDescriptions": {
+    "en": "Live device metrics dashboard, Desktop Pet quick status action, and Agent diagnostic card.",
+    "zh-Hans": "实时设备指标仪表盘、桌宠快捷状态播报与 Agent 诊断卡片。",
+    "zh-Hant": "即時裝置指標儀表板、桌寵快捷狀態播報與 Agent 診斷卡片。",
+    "ja": "リアルタイム端末メトリクス、デスクトップペット操作、Agent診断カードを提供します。",
+    "ko": "실시간 기기 지표 대시보드, 데스크톱 펫 빠른 동작 및 에이전트 진단 카드를 제공합니다.",
+    "de": "Live-Gerätemetriken, Desktop-Pet-Schnellaktion und Agent-Diagnosekarte.",
+    "fr": "Tableau de bord système en direct, action rapide du compagnon et carte de diagnostic Agent.",
+    "es": "Panel de métricas en vivo, acción rápida en la mascota y tarjeta de diagnóstico del agente.",
+    "it": "Dashboard metriche in tempo reale, azione rapida del pet e scheda diagnostica Agent.",
+    "pt-BR": "Painel de métricas ao vivo, ação rápida no pet e cartão de diagnóstico do agente.",
+    "ru": "Панель системных метрик, быстрое действие питомца и карточка диагностики агента.",
+    "ar": "لوحة مراقبة حية لمؤشرات الجهاز وإجراء سريع للحيوان الأليف وبطاقة تشخيص.",
+    "tr": "Canlı cihaz metrik panosu, masaüstü evcil hayvan hızlı eylemi ve ajan tanılama kartı."
+  },
+  "icon": "waveform.path.ecg",
+  "main": "backend.js",
+  "ui": {
+    "entry": "ui/index.html",
+    "placement": ["plugins", "sidebar"],
+    "title": "System Monitor"
+  },
+  "settings": [
+    {
+      "key": "refreshSeconds",
+      "type": "number",
+      "title": "Refresh Interval (seconds)",
+      "default": 5
+    }
+  ],
+  "contributes": {
+    "tools": true,
+    "hooks": [],
+    "petActions": true,
+    "backgroundService": false
+  }
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Monitor</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    background: var(--luros-bg); color: var(--luros-fg);
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h2 { margin: 0; font-size: 20px; }
+  .actions { display: flex; gap: 8px; }
+  button {
+    border: 1px solid var(--luros-border);
+    background: var(--luros-card); color: var(--luros-accent);
+    padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  }
+  .card {
+    background: var(--luros-card); border: 1px solid var(--luros-border);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+  }
+  .label { font-size: 12px; color: var(--luros-muted); margin-bottom: 6px; }
+  .val { font-family: ui-monospace, Menlo, monospace; font-size: 13px; word-break: break-all; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h2>System Monitor</h2>
+    <div class="actions">
+      <button onclick="sendBubble()">Pet Bubble</button>
+      <button onclick="refresh()">Refresh</button>
+    </div>
+  </div>
+  <div class="card"><div class="label">Kernel</div><div id="kernel" class="val">Loading…</div></div>
+  <div class="card"><div class="label">Uptime &amp; Load Average</div><div id="uptime" class="val">Loading…</div></div>
+  <div class="card"><div class="label">Root Filesystem</div><div id="disk" class="val">Loading…</div></div>
+  <div class="card"><div class="label">Last Sampled</div><div id="ts" class="val">—</div></div>
+<script>
+  let timer = null;
+  async function refresh() {
+    try {
+      const m = await window.luros.invoke('metrics');
+      document.getElementById('kernel').textContent = m.kernel;
+      document.getElementById('uptime').textContent = m.uptime;
+      document.getElementById('disk').textContent = m.disk;
+      document.getElementById('ts').textContent = m.timestamp;
+      if (!timer && m.refreshSeconds > 0) {
+        timer = setInterval(refresh, Math.max(2000, m.refreshSeconds * 1000));
+      }
+    } catch (e) {
+      document.getElementById('uptime').textContent = String(e);
+    }
+  }
+  async function sendBubble() {
+    await window.luros.invoke('bubble');
+  }
+  refresh();
+</script>
+</body>
+</html>

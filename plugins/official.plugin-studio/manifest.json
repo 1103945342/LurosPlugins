@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "official.plugin-studio",
+  "name": "Plugin Creator Studio",
+  "localizedNames": {
+    "en": "Plugin Creator Studio",
+    "zh-Hans": "热重载插件创作助手",
+    "zh-Hant": "熱重載外掛創作助手",
+    "ja": "プラグイン作成スタジオ",
+    "ko": "플러그인 크리에이터 스튜디오",
+    "de": "Plugin-Creator-Studio",
+    "fr": "Studio Créateur de Plugins",
+    "es": "Estudio Creador de Plugins",
+    "it": "Studio Creatore Plugin",
+    "pt-BR": "Estúdio Criador de Plugins",
+    "ru": "Студия создания плагинов",
+    "ar": "استوديو إنشاء الإضافات",
+    "tr": "Eklenti Oluşturucu Stüdyosu"
+  },
+  "version": "1.0.0",
+  "author": "Luros",
+  "description": "DSH-inspired Creator workflow panel: scaffold new plugins, inspect live status & console logs, hot-reload, or ask Agent to iterate.",
+  "localizedDescriptions": {
+    "en": "DSH-inspired Creator workflow panel: scaffold new plugins, inspect live status & console logs, hot-reload, or ask Agent to iterate.",
+    "zh-Hans": "类 DSH Creator 创作工作台：一键生成新插件脚手架、实时查看所有插件状态与日志、热重载或让 Agent 迭代开发。",
+    "zh-Hant": "類 DSH Creator 創作工作台：一鍵產生新外掛腳手架、即時檢視所有外掛狀態與日誌、熱重載或讓 Agent 迭代開發。",
+    "ja": "DSH風のCreatorパネル：新規プラグイン雛形生成、稼働状況とログ確認、ホットリロード、Agentへの編集依頼ができます。",
+    "ko": "DSH 스타일 크리에이터 패널: 새 플러그인 스캐폴드 생성, 실시간 상태 및 로그 확인, 핫 리로드, 에이전트 편집 요청을 지원합니다.",
+    "de": "DSH-inspiriertes Creator-Panel: Neue Plugins erstellen, Live-Status & Logs prüfen, Hot-Reload und Agent-Iteration.",
+    "fr": "Atelier Creator inspiré de DSH : créer un squelette de plugin, consulter l'état et les journaux, recharger à chaud.",
+    "es": "Panel Creator estilo DSH: genera plantillas de plugins, revisa estado y registros en vivo, recarga en caliente.",
+    "it": "Pannello Creator stile DSH: crea nuovi plugin, controlla stato e log live, ricarica a caldo e itera con l'Agent.",
+    "pt-BR": "Painel Creator estilo DSH: crie modelos de plugins, veja status e logs ao vivo e recarregue a quente.",
+    "ru": "Панель Creator в стиле DSH: создание шаблонов плагинов, просмотр статусов и логов, горячая перезагрузка.",
+    "ar": "لوحة إنشاء إضافات مستوحاة من DSH: إنشاء قوالب جديدة، عرض الحالة والسجلات، إعادة التحميل الفوري.",
+    "tr": "DSH tarzı Creator paneli: yeni eklenti taslağı oluşturma, canlı durum ve günlük inceleme, anında yeniden yükleme."
+  },
+  "icon": "hammer.circle",
+  "main": "backend.js",
+  "ui": {
+    "entry": "ui/index.html",
+    "placement": ["plugins", "sidebar"],
+    "title": "Plugin Studio"
+  },
+  "settings": [],
+  "contributes": {
+    "tools": false,
+    "hooks": [],
+    "petActions": true,
+    "backgroundService": false
+  }
+}

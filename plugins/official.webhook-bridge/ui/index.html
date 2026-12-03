@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webhook &amp; Alert Bridge</title>
+<style>
+  body { margin:0; padding:16px; background:var(--luros-bg); color:var(--luros-fg); font-family:-apple-system,sans-serif; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  h2 { margin:0; font-size:20px; }
+  .btns { display:flex; gap:8px; }
+  button { border:1px solid var(--luros-border); background:var(--luros-card); color:var(--luros-accent); padding:7px 12px; border-radius:10px; font-weight:600; }
+  .card { background:var(--luros-card); border:1px solid var(--luros-border); border-radius:14px; padding:12px; margin-bottom:10px; }
+  code { font-family:ui-monospace,Menlo,monospace; font-size:11px; word-break:break-all; }
+  .muted { color:var(--luros-muted); font-size:12px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h2>Webhook Bridge</h2>
+    <div class="btns">
+      <button onclick="sendTest()">Test</button>
+      <button onclick="clearEvents()">Clear</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="muted">Endpoint Status</div>
+    <div id="status" style="margin-top:4px;font-weight:600">Loading…</div>
+    <div style="margin-top:8px"><code id="curl"></code></div>
+  </div>
+  <div id="events"></div>
+<script>
+  async function load() {
+    const st = await window.luros.invoke('state');
+    document.getElementById('status').textContent = (st.listening ? 'Listening' : 'Stopped') + ' on 127.0.0.1:' + st.port;
+    document.getElementById('curl').textContent =
+      "curl -X POST http://127.0.0.1:" + st.port + "/webhook -H 'Content-Type: application/json' -d '{\"title\":\"CI\",\"message\":\"Build finished\"}'";
+    const el = document.getElementById('events');
+    if (!st.events || !st.events.length) {
+      el.innerHTML = '<div class="card muted">No events received yet.</div>';
+      return;
+    }
+    el.innerHTML = st.events.map(e =>
+      '<div class="card"><b>' + e.title + '</b> <span class="muted">' + e.method + ' ' + e.path + '</span>' +
+      '<div style="margin-top:4px">' + e.message + '</div>' +
+      '<div class="muted" style="margin-top:4px">' + e.time + '</div></div>'
+    ).join('');
+  }
+  async function sendTest() { await window.luros.invoke('test'); load(); }
+  async function clearEvents() { await window.luros.invoke('clear'); load(); }
+  load();
+</script>
+</body>
+</html>
