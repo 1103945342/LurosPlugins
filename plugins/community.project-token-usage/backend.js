@@ -1,22 +1,33 @@
 // 项目 Token 用量：读取 Luros 会话事件里的 usage，默认只看当前项目，价格取自 ModelData/models.json。
+// v1.2.0：按 mtime/size 签名做增量扫描，只重新解析变化的会话；扫描在后台分片执行，
+// UI 通过 progress 轮询拿到进度，面板打开时立即用缓存出图，不再卡住。
+
 var SESSIONS = null;
 var CACHE_KEY = "scan";
-var ctx_exists = function () { return false; };
-var ctx_readDir = function () { return null; };
+var CACHE_VERSION = 3;
+
+var fsExists = function () { return false; };
+var fsReadDir = function () { return null; };
+var fsReadFile = function () { return null; };
+
+var progress = {
+  active: false, phase: "idle", done: 0, total: 0, cached: 0,
+  current: "", startedAt: 0, finishedAt: 0, error: null, sigMode: false
+};
 
 function resolveSessions() {
   var direct = "/var/mobile/Documents/com.fluoxetine.luros/sessions";
-  try { if (ctx_exists(direct)) return direct; } catch (e) {}
+  try { if (fsExists(direct)) return direct; } catch (e) {}
   var bases = ["/private/var/containers/Bundle/Application", "/var/containers/Bundle/Application"];
   for (var b = 0; b < bases.length; b++) {
     var names;
-    try { names = ctx_readDir(bases[b]); } catch (e) { continue; }
+    try { names = fsReadDir(bases[b]); } catch (e) { continue; }
     if (!names) continue;
     for (var i = 0; i < names.length; i++) {
       var nm = String(names[i]);
       if (nm.indexOf(".jbroot-") !== 0) continue;
       var p = bases[b] + "/" + nm + "/var/mobile/Documents/com.fluoxetine.luros/sessions";
-      try { if (ctx_exists(p)) return p; } catch (e2) {}
+      try { if (fsExists(p)) return p; } catch (e2) {}
     }
   }
   return null;
@@ -52,19 +63,31 @@ function fmt(v) {
 }
 
 exports.activate = function (ctx) {
-  ctx_exists = function (p) { try { return !!ctx.fs.exists(p); } catch (e) { return false; } };
-  ctx_readDir = function (p) { try { return ctx.fs.readDir(p); } catch (e) { return null; } };
+  fsExists = function (p) { try { return !!ctx.fs.exists(p); } catch (e) { return false; } };
+  fsReadDir = function (p) { try { return ctx.fs.readDir(p); } catch (e) { return null; } };
+  fsReadFile = function (p) { try { return ctx.fs.readFile(p); } catch (e) { return null; } };
+
+  SESSIONS = resolveSessions();
 
   var cache = ctx.storage.get(CACHE_KEY);
-  if (!cache || typeof cache !== "object") cache = { files: {} };
+  if (!cache || typeof cache !== "object" || cache.version !== CACHE_VERSION) {
+    cache = { version: CACHE_VERSION, files: {}, lastScan: 0 };
+  }
   if (!cache.files || typeof cache.files !== "object") cache.files = {};
-  // 缓存结构变更时强制重解析（旧缓存的 calls 计数为 0）。
-  if (cache.version !== 2) cache = { files: {}, version: 2 };
 
-  function persist() { ctx.storage.set(CACHE_KEY, cache); }
+  function persist() { try { ctx.storage.set(CACHE_KEY, cache); } catch (e) {} }
+  function sleep(ms) {
+    return new Promise(function (res) {
+      try {
+        if (ctx.service && typeof ctx.service.setTimeout === "function") { ctx.service.setTimeout(res, ms || 0); return; }
+      } catch (e) {}
+      if (typeof setTimeout === "function") { setTimeout(res, ms || 0); return; }
+      res();
+    });
+  }
 
   function readJSON(path) {
-    try { if (!ctx.fs.exists(path)) return null; return JSON.parse(ctx.fs.readFile(path)); }
+    try { if (!fsExists(path)) return null; var t = fsReadFile(path); return t ? JSON.parse(t) : null; }
     catch (e) { return null; }
   }
 
@@ -116,11 +139,6 @@ exports.activate = function (ctx) {
     return priceIndex;
   }
 
-  function priceFor(model) {
-    var idx = buildPriceIndex();
-    return idx[shortKey(model)] || idx[normKey(model)] || null;
-  }
-
   function manualPrice() {
     var pin = Number(ctx.config.get("priceInput"));
     var pout = Number(ctx.config.get("priceOutput"));
@@ -137,7 +155,8 @@ exports.activate = function (ctx) {
   }
 
   function resolvePrice(model) {
-    var hit = priceFor(model);
+    var idx = buildPriceIndex();
+    var hit = idx[shortKey(model)] || idx[normKey(model)] || null;
     if (hit) {
       return {
         input: hit.input, output: hit.output, cacheRead: hit.cacheRead, cacheWrite: hit.cacheWrite,
@@ -147,10 +166,10 @@ exports.activate = function (ctx) {
     return manualPrice();
   }
 
-  // ---- 会话 ----
+  // ---- 会话目录 ----
   function listSessions() {
     var out = [];
-    var entries = ctx_readDir(SESSIONS);
+    var entries = fsReadDir(SESSIONS);
     if (!entries) return out;
     for (var i = 0; i < entries.length; i++) {
       var e = entries[i];
@@ -164,14 +183,67 @@ exports.activate = function (ctx) {
     return out;
   }
 
-  function parseSession(id) {
-    var file = SESSIONS + "/" + id + "/events.jsonl";
-    if (!ctx.fs.exists(file)) return null;
-    var text;
-    try { text = ctx.fs.readFile(file); } catch (e) { return null; }
-    var hit = cache.files[id];
-    if (hit && hit.len === text.length && hit.sums) return hit;
+  // ---- 文件签名：一次 stat 拿到全部会话的 mtime/size，避免把 290MB 日志读进内存 ----
+  function statBinary() {
+    var cands = [];
+    var idx = SESSIONS ? SESSIONS.indexOf("/var/mobile/Documents/com.fluoxetine.luros") : -1;
+    if (idx > 0) cands.push(SESSIONS.slice(0, idx) + "/usr/bin/stat");
+    cands.push("/var/jb/usr/bin/stat", "/usr/bin/stat", "stat");
+    for (var i = 0; i < cands.length; i++) {
+      if (cands[i].indexOf("/") === 0) { if (fsExists(cands[i])) return cands[i]; }
+      else return cands[i];
+    }
+    return null;
+  }
 
+  async function statSigs(ids) {
+    if (!ctx.exec || typeof ctx.exec.run !== "function") return null;
+    var bin = statBinary();
+    if (!bin) return null;
+    var out = {}, CH = 32, i = 0;
+    while (i < ids.length) {
+      var chunk = ids.slice(i, i + CH);
+      var args = ["-c", "%Y\t%s\t%n"];
+      chunk.forEach(function (id) {
+        args.push(SESSIONS + "/" + id + "/events.jsonl");
+        args.push(SESSIONS + "/" + id + "/session.json");
+      });
+      var r;
+      try { r = ctx.exec.run(bin, args, { timeoutMs: 8000 }); }
+      catch (e) { return null; }
+      if (r && typeof r.then === "function") { try { r = await r; } catch (e2) { return null; } }
+      var text = typeof r === "string" ? r : (r && (r.stdout || r.output || ""));
+      if (!text) return null;
+      text.split("\n").forEach(function (line) {
+        if (!line) return;
+        var p = line.split("\t");
+        if (p.length < 3) return;
+        var path = p[2];
+        var cut = path.lastIndexOf("/");
+        if (cut < 0) return;
+        var dir = path.slice(0, cut);
+        var id = dir.slice(dir.lastIndexOf("/") + 1);
+        out[id] = (out[id] || "") + "|" + p[0] + ":" + p[1];
+      });
+      i += CH;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  // ---- 解析一个会话 ----
+  function modelOf(provider) {
+    if (!provider || typeof provider !== "object") return "";
+    if (provider.stored && provider.stored.model) return String(provider.stored.model);
+    if (provider.model) return String(provider.model);
+    var keys = Object.keys(provider);
+    for (var i = 0; i < keys.length; i++) {
+      var sub = provider[keys[i]];
+      if (sub && typeof sub === "object" && sub.model) return String(sub.model);
+    }
+    return "";
+  }
+
+  function parseSession(id, text) {
     var sums = emptySums(), days = {}, context = null, lastDate = "";
     var lines = text.split("\n");
     for (var i = 0; i < lines.length; i++) {
@@ -197,66 +269,121 @@ exports.activate = function (ctx) {
     var keys = Object.keys(days).sort();
     if (keys.length > 40) for (var k = 0; k < keys.length - 40; k++) delete days[keys[k]];
 
-    var rec = { len: text.length, sums: sums, days: days, context: context, lastDate: lastDate };
-    cache.files[id] = rec;
-    return rec;
-  }
-
-  // provider 里可能是 stored / openAICompatible / 其它形态，统一挖出 model。
-  function modelOf(provider) {
-    if (!provider || typeof provider !== "object") return "";
-    if (provider.stored && provider.stored.model) return String(provider.stored.model);
-    if (provider.model) return String(provider.model);
-    var keys = Object.keys(provider);
-    for (var i = 0; i < keys.length; i++) {
-      var sub = provider[keys[i]];
-      if (sub && typeof sub === "object" && sub.model) return String(sub.model);
-    }
-    return "";
-  }
-
-  function sessionMeta(id) {
     var meta = readJSON(SESSIONS + "/" + id + "/session.json") || {};
     var project = meta.project || {};
     return {
-      id: id,
+      sums: sums, days: days, context: context, lastDate: lastDate,
       projectId: String(project.id || "unknown"),
       projectName: String(project.name || "未命名项目"),
       model: modelOf(meta.provider) || "未知模型"
     };
   }
 
-  function collect() {
-    SESSIONS = resolveSessions() || SESSIONS;
-    priceIndex = null;
-    var ids = SESSIONS ? listSessions() : [];
-    var out = [];
-    for (var i = 0; i < ids.length; i++) {
-      var id = ids[i];
-      var rec = parseSession(id);
-      if (!rec) continue;
-      if (sumTotal(rec.sums) <= 0) continue;
-      var meta = sessionMeta(id);
-      var price = resolvePrice(meta.model);
-      out.push({
-        id: id,
-        projectId: meta.projectId,
-        projectName: meta.projectName,
-        model: meta.model,
-        sums: rec.sums,
-        days: rec.days,
-        context: rec.context,
-        lastDate: rec.lastDate,
-        price: price,
-        cost: costOf(rec.sums, price)
-      });
+  // ---- 扫描：分片、可让出事件循环，进度写到 progress ----
+  var scanPromise = null;
+
+  async function doScan(force) {
+    progress = {
+      active: true, phase: "listing", done: 0, total: 0, cached: 0,
+      current: "", startedAt: Date.now(), finishedAt: 0, error: null, sigMode: false
+    };
+    try {
+      SESSIONS = resolveSessions() || SESSIONS;
+      priceIndex = null;
+      if (!SESSIONS) { progress.error = "找不到 Luros 会话目录"; return; }
+
+      var ids = listSessions();
+      var alive = {};
+      ids.forEach(function (id) { alive[id] = 1; });
+      Object.keys(cache.files).forEach(function (id) { if (!alive[id]) delete cache.files[id]; });
+      progress.total = ids.length;
+      await sleep(0);
+
+      progress.phase = "stat";
+      var sigs = null;
+      try { sigs = await statSigs(ids); } catch (e) { sigs = null; }
+      progress.sigMode = !!sigs;
+      await sleep(0);
+
+      var dirty = [];
+      for (var i = 0; i < ids.length; i++) {
+        var id = ids[i];
+        var hit = cache.files[id];
+        var sig = sigs ? sigs[id] : null;
+        if (force || !hit || !sig || hit.sig !== sig) dirty.push(id);
+        else progress.cached += 1;
+      }
+
+      progress.total = dirty.length;
+      progress.phase = dirty.length ? "parsing" : "done";
+
+      for (var j = 0; j < dirty.length; j++) {
+        var sid = dirty[j];
+        progress.current = sid;
+        try {
+          var file = SESSIONS + "/" + sid + "/events.jsonl";
+          if (fsExists(file)) {
+            var text = fsReadFile(file);
+            if (text != null) {
+              var rec = parseSession(sid, text);
+              rec.sig = sigs ? (sigs[sid] || "") : "";
+              cache.files[sid] = rec;
+            }
+          } else if (cache.files[sid]) {
+            delete cache.files[sid];
+          }
+        } catch (e) {}
+        progress.done = j + 1;
+        if (j % 5 === 4) persist();
+        await sleep(0);
+      }
+
+      cache.lastScan = Date.now();
+      persist();
+    } catch (e) {
+      progress.error = String(e);
+    } finally {
+      progress.active = false;
+      if (progress.phase !== "done") progress.phase = progress.error ? "error" : "done";
+      progress.finishedAt = Date.now();
+      progress.current = "";
     }
-    return out;
   }
 
+  function scan(force) {
+    if (scanPromise) return scanPromise;
+    scanPromise = doScan(!!force).then(function () { scanPromise = null; },
+                                        function () { scanPromise = null; });
+    return scanPromise;
+  }
+
+  // ---- 聚合（只读缓存，不碰磁盘） ----
   function hitRate(s) {
     var denom = n(s.cacheRead) + n(s.input);
     return denom > 0 ? n(s.cacheRead) / denom : 0;
+  }
+
+  function collect() {
+    var out = [];
+    Object.keys(cache.files).forEach(function (id) {
+      var rec = cache.files[id];
+      if (!rec || !rec.sums) return;
+      if (sumTotal(rec.sums) <= 0) return;
+      var price = resolvePrice(rec.model);
+      out.push({
+        id: id,
+        projectId: rec.projectId || "unknown",
+        projectName: rec.projectName || "未命名项目",
+        model: rec.model || "未知模型",
+        sums: rec.sums,
+        days: rec.days || {},
+        context: rec.context || null,
+        lastDate: rec.lastDate || "",
+        price: price,
+        cost: costOf(rec.sums, price)
+      });
+    });
+    return out;
   }
 
   function aggregate(list) {
@@ -289,7 +416,6 @@ exports.activate = function (ctx) {
   function payload(scope) {
     var all = collect();
 
-    // 最近有活动的会话所在项目 = 当前项目
     var currentId = null, currentDate = "";
     all.forEach(function (s) {
       if (s.lastDate > currentDate || (s.lastDate === currentDate && currentId === null)) {
@@ -348,7 +474,6 @@ exports.activate = function (ctx) {
     var today = agg.days[localDay(null)] || { sums: emptySums(), cost: 0 };
     var active = list.slice().sort(function (a, b) { return (b.lastDate || "").localeCompare(a.lastDate || ""); })[0];
 
-    persist();
     return {
       ok: true,
       scope: selected,
@@ -370,12 +495,35 @@ exports.activate = function (ctx) {
       days: series,
       models: models,
       sessions: list.length,
+      cachedSessions: Object.keys(cache.files).length,
+      lastScan: cache.lastScan || 0,
+      refreshedAt: new Date().toISOString(),
       active: active ? {
         project: active.projectName, model: active.model,
         contextTokens: active.context ? active.context.tokens : 0,
         contextWindow: active.context ? active.context.window : 0
-      } : null,
-      updatedAt: new Date().toISOString()
+      } : null
+    };
+  }
+
+  function progressInfo() {
+    var total = progress.total || 0, done = progress.done || 0;
+    return {
+      ok: true,
+      active: !!progress.active,
+      phase: progress.phase,
+      done: done,
+      total: total,
+      cached: progress.cached || 0,
+      current: progress.current || "",
+      percent: total > 0 ? Math.min(1, done / total) : 0,
+      indeterminate: progress.phase === "stat" || progress.phase === "listing",
+      sigMode: !!progress.sigMode,
+      startedAt: progress.startedAt,
+      finishedAt: progress.finishedAt,
+      error: progress.error || null,
+      lastScan: cache.lastScan || 0,
+      cachedSessions: Object.keys(cache.files).length
     };
   }
 
@@ -407,7 +555,11 @@ exports.activate = function (ctx) {
         projectId: { type: "string", description: "项目 ID；留空为当前项目，all 表示全部项目" }
       }
     },
-    handler: function (args) {
+    handler: async function (args) {
+      // 缓存太旧或为空时先做一次增量扫描，避免给出过期数字。
+      if (!Object.keys(cache.files).length || (Date.now() - (cache.lastScan || 0)) > 60000) {
+        await scan(false);
+      }
       var p = payload(args && args.projectId);
       return {
         text: p.scopeName + "：" + fmt(p.total.tokens) + " tokens，预估 " + money(p.currency, p.total.cost) +
@@ -432,27 +584,49 @@ exports.activate = function (ctx) {
     });
   }
 
-  ctx.ui.onMessage(function (method, params) {
-    if (method === "stats") return payload(params && params.scope);
-    if (method === "rescan") {
-      cache = { files: {} };
-      priceIndex = null;
-      persist();
-      return payload(params && params.scope);
+  ctx.ui.onMessage(async function (method, params) {
+    try {
+      var scope = params && params.scope;
+      if (method === "snapshot") return payload(scope);
+      if (method === "stats") {
+        if (!Object.keys(cache.files).length) await scan(false);
+        return payload(scope);
+      }
+      if (method === "progress") return progressInfo();
+      if (method === "scan") {
+        var started = !scanPromise;
+        scan(!!(params && params.force));
+        return { ok: true, started: started, info: progressInfo() };
+      }
+      if (method === "rescan") {
+        scan(true);
+        return { ok: true, started: true, info: progressInfo() };
+      }
+      return { error: "unknown method" };
+    } catch (e) {
+      return { ok: false, error: String(e) };
     }
-    return { error: "unknown method" };
   });
 
+  // 启动时不做全量扫描：先用缓存出图，后台补一次增量扫描。
   try {
-    var probe = payload(null);
-    var miss = probe.models.filter(function (m) { return !m.priced; }).map(function (m) { return m.name; });
-    ctx.log.info("Token usage ready for [" + probe.scopeName + "]: " + fmt(probe.total.tokens) +
-      " tokens, cost " + money(probe.currency, probe.total.cost) + ", hit " +
-      Math.round(probe.hitRate * 1000) / 10 + "%, calls=" + probe.total.calls + ", sessions=" + probe.sessions +
-      (miss.length ? (", unpriced=[" + miss.join(", ") + "]") : ""));
+    var p0 = payload(null);
+    ctx.log.info("Token usage v1.2.0 ready: sessions=" + Object.keys(cache.files).length +
+      (cache.files[Object.keys(cache.files)[0]] ? "" : "") + ", lastScan=" +
+      (cache.lastScan ? new Date(cache.lastScan).toISOString() : "never") +
+      ", current=[" + p0.scopeName + "] " + fmt(p0.total.tokens) + " tokens");
   } catch (e) {
-    ctx.log.error("Token scan failed: " + e);
+    ctx.log.error("Token usage init: " + e);
   }
+  sleep(50).then(function () { return scan(false); })
+    .then(function () {
+      var pr = progressInfo();
+      var p = payload(null);
+      ctx.log.info("Token scan done in " + ((pr.finishedAt - pr.startedAt) / 1000).toFixed(1) + "s: parsed=" +
+        pr.done + "/" + pr.total + ", cached=" + pr.cached + ", sig=" + (pr.sigMode ? "stat" : "fallback") +
+        ", total=[" + p.scopeName + "] " + fmt(p.total.tokens) + " tokens" + (pr.error ? (", error=" + pr.error) : ""));
+    })
+    .catch(function (e) { ctx.log.error("Token scan: " + e); });
 };
 
 exports.deactivate = function () {};
