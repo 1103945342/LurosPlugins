@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T19:50:33Z",
+  "generatedAt": "2026-12-15T03:03:20Z",
   "plugins": [
     {
       "id": "community.project-token-usage",
@@ -21,7 +21,7 @@
         "tr": "Proje Token Kullanımı",
         "vi": "Mức dùng token của dự án"
       },
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "Luros 用户",
       "description": "Token usage and cost per project, model and day, priced from the built-in model catalog.",
       "localizedDescriptions": {
@@ -42,7 +42,7 @@
       },
       "icon": "chart.bar.xaxis",
       "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/community.project-token-usage.zip",
-      "sha256": "a6e42045ff0374d4b273388584d0bac923fc0e81072a74213b2f36c07be534e6",
+      "sha256": "6fa43e0c0d22d8a49c4b00aa8f0b58953a6284e3ef00ee7b33facea3a7a16f0e",
       "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/community.project-token-usage"
     },
     {
