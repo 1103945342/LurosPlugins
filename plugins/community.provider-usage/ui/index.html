@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>服务商用量</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: var(--luros-bg, #f2f2f7);
+    --card: var(--luros-card, #fff);
+    --fg: var(--luros-fg, #111);
+    --muted: var(--luros-muted, #8a8a8e);
+    --accent: var(--luros-accent, #0a84ff);
+    --border: var(--luros-border, rgba(60,60,67,.14));
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 32px 16px 40px;
+    /* Reserve space for the native sheet grabber even when the WebView inset is zero. */
+    padding-top: max(32px, calc(env(safe-area-inset-top, 0px) + 16px));
+    background: var(--bg); color: var(--fg);
+    font: 15px/1.4 -apple-system, "SF Pro Text", "PingFang SC", sans-serif;
+  }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  h1 { font-size: 17px; font-weight: 650; margin: 0; flex: 1; }
+  button {
+    font: inherit; font-size: 13px; font-weight: 550;
+    color: var(--accent); background: transparent;
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 12px; cursor: pointer;
+  }
+  button:active { opacity: .6; }
+  .hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
+  }
+  .hero .top { display: flex; align-items: baseline; gap: 8px; }
+  .hero .name { font-size: 15px; font-weight: 650; flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero .value { font: 650 24px/1.1 ui-monospace, "SF Mono", monospace; font-variant-numeric: tabular-nums; }
+  .hero .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .hero .lines { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .hero .lines div { margin-top: 2px; }
+  .bar { height: 5px; border-radius: 3px; background: var(--border); margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 3px; background: currentColor; }
+  .label2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 2px 8px; text-transform: none; }
+  .row {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px; margin-bottom: 8px;
+  }
+  .row .main { flex: 1; min-width: 0; }
+  .row .title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .row .title .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .row .host { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .value { font: 600 15px/1.3 ui-monospace, "SF Mono", monospace; font-variant-numeric: tabular-nums; }
+  .chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--border); color: var(--muted); white-space: nowrap; }
+  .chip.on { background: var(--accent); color: #fff; }
+  .empty { color: var(--muted); text-align: center; padding: 30px 10px; font-size: 13px; }
+  .settings {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 4px 14px; margin-bottom: 16px;
+  }
+  .setting { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .setting + .setting { border-top: 1px solid var(--border); }
+  .setting .name { flex: 1; font-size: 14px; }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .seg button {
+    border: 0; border-radius: 0; padding: 5px 11px; font-size: 12px;
+    color: var(--muted); background: transparent;
+  }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .switch {
+    width: 46px; height: 28px; border-radius: 999px; border: 0; padding: 0;
+    background: var(--border); position: relative; flex: none;
+  }
+  .switch i {
+    position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
+    border-radius: 50%; background: #fff; transition: transform .15s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  .switch.on { background: var(--accent); }
+  .switch.on i { transform: translateX(18px); }
+  footer { margin-top: 16px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .green { color: #34c759; } .teal { color: #30b0c7; } .orange { color: #ff9500; }
+  .red { color: #ff3b30; } .gray { color: var(--muted); }
+  button:disabled { opacity: .45; cursor: default; }
+  .notice {
+    font-size: 12px; line-height: 1.4; padding: 8px 12px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--border); margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>服务商用量</h1>
+  <button id="refresh">刷新</button>
+</header>
+<div id="notice"></div>
+<div id="hero"></div>
+<div class="label2">插件设置</div>
+<div class="settings">
+  <div class="setting">
+    <div class="name">在输入框显示用量</div>
+    <button class="switch" id="sw-composer" aria-label="在输入框显示用量"><i></i></button>
+  </div>
+  <div class="setting">
+    <div class="name">样式</div>
+    <div class="seg" id="seg-style">
+      <button data-style="badge">胶囊</button>
+      <button data-style="ring">圆环</button>
+    </div>
+  </div>
+</div>
+<div class="label2">全部服务商</div>
+<div id="list"></div>
+<footer>输入框旁显示的是当前聊天正在用的那一家，跟着 Luros 的账号选择走，不能手动指定。平时读取 Luros 配额缓存，点击「刷新」时通过原生接口仅查询当前聊天账号并遵循 Luros 限频规则。</footer>
+<script>
+var state = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": "&#39;" }[c];
+  });
+}
+
+function bar(it) {
+  if (it.progress === null || it.progress === undefined) return '';
+  var w = Math.round(Math.max(0, Math.min(1, it.progress)) * 100);
+  return '<div class="bar ' + esc(it.color) + '"><i style="width:' + w + '%"></i></div>';
+}
+
+function renderSettings(s) {
+  var sw = document.getElementById('sw-composer');
+  sw.className = 'switch' + (s.showInComposer ? ' on' : '');
+  var buttons = document.getElementById('seg-style').querySelectorAll('button');
+  for (var i = 0; i < buttons.length; i++) {
+    var on = (buttons[i].getAttribute('data-style') === 'ring') === !!s.ringStyle;
+    buttons[i].className = on ? 'on' : '';
+  }
+}
+
+function render() {
+  var s = state;
+  renderSettings(s);
+  var cur = null;
+  for (var i = 0; i < s.items.length; i++) if (s.items[i].current) cur = s.items[i];
+
+  var hero = document.getElementById('hero');
+  if (!cur) {
+    hero.innerHTML = '<div class="hero"><div class="sub">' +
+      (s.hasCache ? '当前聊天用的服务商还没有配额数据' : '找不到 Luros 的配额缓存') + '</div></div>';
+  } else {
+    var sub = [cur.host || cur.providerName, s.model].filter(Boolean).join(' · ');
+    hero.innerHTML = '<div class="hero">' +
+      '<div class="top"><div class="name">' + esc(cur.label) + '</div>' +
+        '<div class="value ' + esc(cur.color) + '">' + esc(cur.badgeText) + '</div></div>' +
+      '<div class="sub">' + esc(sub) + ' · ' + esc(cur.statusText) + '</div>' +
+      '<div class="lines">' + (cur.lines || []).slice(0, 5).map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>' +
+      bar(cur) + '</div>';
+  }
+
+  document.getElementById('list').innerHTML = s.items.length
+    ? s.items.map(function (it) {
+        return '<div class="row">' +
+          '<div class="main">' +
+            '<div class="title"><span class="dot ' + esc(it.color) + '"></span>' + esc(it.label || it.providerName) +
+              (it.current ? '<span class="chip on">正在使用</span>' : '<span class="chip">' + esc(it.statusText) + '</span>') +
+            '</div>' +
+            '<div class="host">' + esc(it.host || it.providerName) + ' · 更新于 ' + esc(it.updatedText) + '</div>' +
+          '</div>' +
+          '<div class="value ' + esc(it.color) + '">' + esc(it.badgeText) + '</div>' +
+        '</div>';
+      }).join('')
+    : '<div class="empty">没有可显示的配额。在 Luros 里打开一次配额页刷新，之后这里就有数据了。</div>';
+}
+
+var refreshing = false;
+
+function showNotice(rr) {
+  var el = document.getElementById('notice');
+  if (!el) return;
+  if (!rr || !rr.message) { el.innerHTML = ''; return; }
+  var cls = rr.outcome === 'updated' ? 'green' : (rr.outcome === 'rateLimited' ? 'orange' : 'red');
+  var tag = rr.outcome === 'updated' ? '已更新' : (rr.outcome === 'rateLimited' ? '限频' : '失败');
+  el.innerHTML = '<div class="notice ' + cls + '"><strong>' + tag + '</strong> · ' + esc(rr.message) + '</div>';
+}
+
+async function load(method, override, payload) {
+  var target = override || method || 'snapshot';
+  var btn = document.getElementById('refresh');
+  if (target === 'refresh') {
+    if (refreshing) return;
+    refreshing = true;
+    if (btn) { btn.disabled = true; btn.textContent = '查询中…'; }
+  }
+  try {
+    var res = await window.luros.invoke(target, payload || {});
+    if (res && res.items) { state = res; render(); }
+    if (target === 'refresh' && res && res.refreshResult) { showNotice(res.refreshResult); }
+  } catch (e) {
+    var msg = e && e.message ? String(e.message) : String(e);
+    if (target === 'refresh') {
+      showNotice({ outcome: 'failed', message: msg });
+    } else {
+      document.getElementById('hero').innerHTML = '<div class="hero"><div class="sub">出错了：' + esc(msg) + '</div></div>';
+    }
+  } finally {
+    if (target === 'refresh') {
+      refreshing = false;
+      if (btn) { btn.disabled = false; btn.textContent = '刷新'; }
+    }
+  }
+}
+
+document.getElementById('refresh').addEventListener('click', function () { load('refresh'); });
+document.getElementById('sw-composer').addEventListener('click', function () {
+  load(null, 'setComposer', { value: !(state && state.showInComposer) });
+});
+Array.prototype.forEach.call(document.getElementById('seg-style').querySelectorAll('button'), function (b) {
+  b.addEventListener('click', function () {
+    load(null, 'setStyle', { value: b.getAttribute('data-style') === 'ring' });
+  });
+});
+load('snapshot');
+setInterval(function () { load('snapshot'); }, 20000);
+</script>
+</body>
+</html>
