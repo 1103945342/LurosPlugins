@@ -1,7 +1,50 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T03:16:22Z",
+  "generatedAt": "2026-12-15T03:23:18Z",
   "plugins": [
+    {
+      "id": "community.chat-toolbar",
+      "name": "Chat Toolbar",
+      "localizedNames": {
+        "en": "Chat Toolbar",
+        "zh-Hans": "聊天标题栏",
+        "zh-Hant": "聊天標題列",
+        "ja": "チャットタイトルバー",
+        "ko": "채팅 제목 표시줄",
+        "de": "Chat-Titelleiste",
+        "fr": "Barre de titre du chat",
+        "es": "Barra de título del chat",
+        "it": "Barra del titolo della chat",
+        "pt-BR": "Barra de título do chat",
+        "ru": "Заголовок чата",
+        "ar": "شريط عنوان الدردشة",
+        "tr": "Sohbet başlık çubuğu",
+        "vi": "Thanh tiêu đề cuộc trò chuyện"
+      },
+      "version": "1.0.1",
+      "author": "Luros",
+      "description": "Customize chat title-bar shortcuts for Settings, any Settings sub-page, More menu actions, quick prompts, URLs, and arbitrary native ObjC entry points.",
+      "localizedDescriptions": {
+        "en": "Customize chat title-bar shortcuts for Settings, any Settings sub-page, More menu actions, quick prompts, URLs, and arbitrary native ObjC entry points.",
+        "zh-Hans": "自定义聊天标题栏快捷入口：设置、任意设置子页面、更多菜单动作、快捷提示词、网址，以及任意原生 ObjC 入口。",
+        "zh-Hant": "自訂聊天標題列捷徑：設定、任意設定子頁面、更多選單動作、快捷提示詞、網址，以及任意原生 ObjC 入口。",
+        "ja": "チャットタイトルバーのショートカットをカスタマイズします。設定、任意の設定サブページ、その他メニューの操作、クイックプロンプト、URL、任意のネイティブ ObjC エントリポイントに対応します。",
+        "ko": "채팅 제목 표시줄 바로가기를 맞춤 설정합니다. 설정, 모든 설정 하위 페이지, 더보기 메뉴 동작, 빠른 프롬프트, URL, 임의의 네이티브 ObjC 진입점을 지원합니다.",
+        "de": "Passt die Kurzbefehle in der Chat-Titelleiste an: Einstellungen, beliebige Einstellungs-Unterseiten, Aktionen des Mehr-Menüs, Schnell-Prompts, URLs und beliebige native ObjC-Einstiegspunkte.",
+        "fr": "Personnalise les raccourcis de la barre de titre du chat : Réglages, toute sous-page des Réglages, actions du menu Plus, prompts rapides, URL et points d'entrée ObjC natifs quelconques.",
+        "es": "Personaliza los accesos directos de la barra de título del chat: Ajustes, cualquier subpágina de Ajustes, acciones del menú Más, prompts rápidos, URLs y puntos de entrada ObjC nativos arbitrarios.",
+        "it": "Personalizza le scorciatoie della barra del titolo della chat: Impostazioni, qualsiasi sottopagina delle Impostazioni, azioni del menu Altro, prompt rapidi, URL e punti d'ingresso ObjC nativi arbitrari.",
+        "pt-BR": "Personalize os atalhos da barra de título do chat: Ajustes, qualquer subpágina dos Ajustes, ações do menu Mais, prompts rápidos, URLs e pontos de entrada ObjC nativos arbitrários.",
+        "ru": "Настраивает ярлыки в заголовке чата: Настройки, любые подстраницы настроек, действия меню «Ещё», быстрые промпты, URL и произвольные нативные точки входа ObjC.",
+        "ar": "يخصّص اختصارات شريط عنوان الدردشة: الإعدادات وأي صفحة فرعية منها وإجراءات قائمة المزيد والمطالبات السريعة والروابط ونقاط دخول ObjC الأصلية العشوائية.",
+        "tr": "Sohbet başlık çubuğu kısayollarını özelleştirir: Ayarlar, herhangi bir Ayarlar alt sayfası, Daha menüsü eylemleri, hızlı istemler, URL'ler ve rastgele yerel ObjC giriş noktaları.",
+        "vi": "Tùy chỉnh các lối tắt trên thanh tiêu đề cuộc trò chuyện: Cài đặt, mọi trang con của Cài đặt, tác vụ trong menu Thêm, câu lệnh nhanh, URL và các điểm vào ObjC gốc bất kỳ."
+      },
+      "icon": null,
+      "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/community.chat-toolbar.zip",
+      "sha256": "e6723a73eda1a17e35e8b8e55de20ba0da522811f70d989f61c70173e9f2f0ee",
+      "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/community.chat-toolbar"
+    },
     {
       "id": "community.project-token-usage",
       "name": "Project Token Usage",
