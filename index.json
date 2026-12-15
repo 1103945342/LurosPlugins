@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T03:03:20Z",
+  "generatedAt": "2026-12-15T03:16:22Z",
   "plugins": [
     {
       "id": "community.project-token-usage",
@@ -44,6 +44,49 @@
       "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/community.project-token-usage.zip",
       "sha256": "6fa43e0c0d22d8a49c4b00aa8f0b58953a6284e3ef00ee7b33facea3a7a16f0e",
       "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/community.project-token-usage"
+    },
+    {
+      "id": "community.provider-usage",
+      "name": "Provider Usage in Composer",
+      "localizedNames": {
+        "en": "Provider Usage in Composer",
+        "zh-Hans": "服务商用量",
+        "zh-Hant": "服務商用量（輸入框）",
+        "ja": "入力欄にプロバイダー使用量",
+        "ko": "입력창 공급자 사용량",
+        "de": "Anbieter-Verbrauch im Eingabefeld",
+        "fr": "Usage du fournisseur dans la saisie",
+        "es": "Uso del proveedor en el cuadro de texto",
+        "it": "Utilizzo del fornitore nel campo di testo",
+        "pt-BR": "Uso do provedor no campo de texto",
+        "ru": "Расход провайдера в поле ввода",
+        "ar": "استهلاك المزوّد في حقل الإدخال",
+        "tr": "Giriş alanında sağlayıcı kullanımı",
+        "vi": "Mức dùng của nhà cung cấp trên ô nhập"
+      },
+      "version": "1.3.1",
+      "author": "Luros 用户",
+      "description": "Shows the current provider's balance or quota window beside the chat composer, read from Luros's own quota cache.",
+      "localizedDescriptions": {
+        "en": "Shows the current provider's balance or quota window beside the chat composer, read from Luros's own quota cache.",
+        "zh-Hans": "在聊天输入框旁显示当前服务商的余额或配额窗口，数据取自 Luros 自己的配额缓存。",
+        "zh-Hant": "在聊天輸入框旁顯示目前服務商的餘額或配額視窗，資料取自 Luros 自己的配額快取。",
+        "ja": "チャット入力欄の横に、現在のプロバイダーの残高やクォータ枠を表示します。",
+        "ko": "채팅 입력창 옆에 현재 공급자의 잔액 또는 할당량 창을 표시합니다.",
+        "de": "Zeigt neben dem Chat-Eingabefeld das Guthaben oder Kontingentfenster des aktiven Anbieters.",
+        "fr": "Affiche le solde ou la fenêtre de quota du fournisseur actif à côté de la saisie du chat.",
+        "es": "Muestra el saldo o la ventana de cuota del proveedor actual junto al cuadro de texto del chat.",
+        "it": "Mostra il saldo o la finestra di quota del fornitore attivo accanto al campo di testo della chat.",
+        "pt-BR": "Mostra o saldo ou a janela de cota do provedor atual ao lado do campo de texto do chat.",
+        "ru": "Показывает баланс или окно квоты текущего провайдера рядом с полем ввода в чате.",
+        "ar": "يعرض رصيد المزوّد الحالي أو نافذة الحصة بجانب حقل إدخال الدردشة.",
+        "tr": "Sohbet giriş alanının yanında geçerli sağlayıcının bakiyesini veya kota penceresini gösterir.",
+        "vi": "Hiển thị số dư hoặc cửa sổ hạn mức của nhà cung cấp hiện tại bên cạnh ô nhập tin nhắn, dữ liệu lấy từ bộ nhớ đệm hạn mức của Luros."
+      },
+      "icon": "gauge",
+      "downloadURL": "https://raw.githubusercontent.com/1103945342/LurosPlugins/main/dist/community.provider-usage.zip",
+      "sha256": "115425fc42f02b096ddbd7be9ad2f6b040cd20f9b3a511ae6721718c1ee7020d",
+      "homepage": "https://github.com/1103945342/LurosPlugins/tree/main/plugins/community.provider-usage"
     },
     {
       "id": "official.plugin-studio",
