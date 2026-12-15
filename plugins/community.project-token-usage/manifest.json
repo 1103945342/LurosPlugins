@@ -18,7 +18,7 @@
     "tr": "Proje Token Kullanımı",
     "vi": "Mức dùng token của dự án"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Luros 用户",
   "description": "Token usage and cost per project, model and day, priced from the built-in model catalog.",
   "localizedDescriptions": {
